@@ -80,7 +80,46 @@ app.post("/newOrder",async(req,res)=>{
     }) ;
     newOrder.save();
     res.send("order saved");
-})
+});
+
+app.get("/allOrders",async (req,res)=>{
+    let allOrders = await OrdersModel.find({});
+    res.json(allOrders);
+});
+
+app.post("/newOrder", async (req, res) => {
+  console.log("========== NEW ORDER ==========");
+  console.log("Request body:", req.body);
+
+  try {
+    const newOrder = new OrdersModel({
+      name: req.body.name,
+      qty: req.body.qty,
+      price: req.body.price,
+      mode: req.body.mode,
+    });
+
+    console.log("Order before save:", newOrder);
+
+    await newOrder.save();
+
+    console.log("Order saved successfully");
+
+    res.status(200).json({
+      success: true,
+      message: "Order saved",
+    });
+
+  } catch (error) {
+    console.log("========== ORDER ERROR ==========");
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
 
 app.listen(PORT,()=>{
     console.log("Server is listening");
